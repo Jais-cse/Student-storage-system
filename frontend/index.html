@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Student File Storage — Login</title>
+  <link rel="stylesheet" href="css/styles.css"/>
+</head>
+<body>
+
+<div class="auth-wrap">
+  <div class="auth-box">
+    <h1>📂 Student Files</h1>
+    <p class="subtitle">Sign in to manage your cloud files</p>
+
+    <!-- Login form (shown by default) -->
+    <div id="login-form">
+      <div class="form-group">
+        <label for="login-email">Email</label>
+        <input type="email" id="login-email" placeholder="you@example.com" autocomplete="email"/>
+      </div>
+      <div class="form-group">
+        <label for="login-password">Password</label>
+        <input type="password" id="login-password" placeholder="••••••••" autocomplete="current-password"/>
+      </div>
+      <button class="btn btn-primary" id="login-btn" style="width:100%;justify-content:center" onclick="handleLogin()">
+        Sign in
+      </button>
+      <p class="auth-switch">
+        Don't have an account? <a href="#" onclick="showSignup()">Sign up</a>
+      </p>
+    </div>
+
+    <!-- Sign-up form (hidden by default) -->
+    <div id="signup-form" style="display:none">
+      <div class="form-group">
+        <label for="signup-email">Email</label>
+        <input type="email" id="signup-email" placeholder="you@example.com"/>
+      </div>
+      <div class="form-group">
+        <label for="signup-password">Password</label>
+        <input type="password" id="signup-password" placeholder="Min 8 characters"/>
+      </div>
+      <div class="form-group">
+        <label for="signup-confirm">Confirm password</label>
+        <input type="password" id="signup-confirm" placeholder="Repeat password"/>
+      </div>
+      <button class="btn btn-primary" style="width:100%;justify-content:center" onclick="handleSignup()">
+        Create account
+      </button>
+      <p class="auth-switch">
+        Already have an account? <a href="#" onclick="showLogin()">Sign in</a>
+      </p>
+    </div>
+
+    <p id="auth-error" style="color:#dc2626;font-size:13px;margin-top:12px;display:none"></p>
+  </div>
+</div>
+
+<div id="toast"></div>
+
+<script type="module">
+  import { saveToken, isLoggedIn } from "./js/auth.js";
+
+  // Already logged in → go to dashboard
+  if (isLoggedIn()) window.location.href = "dashboard.html";
+
+  const COGNITO_DOMAIN = "https://YOUR_DOMAIN.auth.us-east-1.amazoncognito.com"; // ← replace
+  const CLIENT_ID      = "YOUR_COGNITO_CLIENT_ID";                               // ← replace
+  const REDIRECT_URI   = window.location.origin + "/dashboard.html";
+
+  window.showLogin  = () => { document.getElementById("login-form").style.display=""; document.getElementById("signup-form").style.display="none"; };
+  window.showSignup = () => { document.getElementById("signup-form").style.display=""; document.getElementById("login-form").style.display="none"; };
+
+  function showError(msg) {
+    const el = document.getElementById("auth-error");
+    el.textContent = msg; el.style.display = "block";
+  }
+
+  /**
+   * For a real Cognito integration, replace handleLogin / handleSignup
+   * with the Cognito Hosted UI redirect or Amplify JS:
+   *
+   *   window.location.href =
+   *     `${COGNITO_DOMAIN}/login?client_id=${CLIENT_ID}&response_type=token&redirect_uri=${REDIRECT_URI}`;
+   *
+   * The stubs below exist so you can test the UI locally without AWS.
+   */
+  window.handleLogin = async () => {
+    const email    = document.getElementById("login-email").value.trim();
+    const password = document.getElementById("login-password").value;
+    if (!email || !password) { showError("Please fill in all fields."); return; }
+
+    // ── STUB: replace with real Cognito auth call ──
+    // Example using Cognito USER_PASSWORD_AUTH via the API:
+    // const res = await fetch(`https://cognito-idp.us-east-1.amazonaws.com/`, {
+    //   method: "POST",
+    //   headers: { "Content-Type": "application/x-amz-json-1.1", "X-Amz-Target": "AWSCognitoIdentityProviderService.InitiateAuth" },
+    //   body: JSON.stringify({ AuthFlow: "USER_PASSWORD_AUTH", ClientId: CLIENT_ID, AuthParameters: { USERNAME: email, PASSWORD: password } })
+    // });
+    // const data = await res.json();
+    // saveToken(data.AuthenticationResult.IdToken);
+    // window.location.href = "dashboard.html";
+
+    showError("⚙️ Wire up Cognito login here (see auth.js comments and README).");
+  };
+
+  window.handleSignup = async () => {
+    const email    = document.getElementById("signup-email").value.trim();
+    const password = document.getElementById("signup-password").value;
+    const confirm  = document.getElementById("signup-confirm").value;
+    if (!email || !password) { showError("Please fill in all fields."); return; }
+    if (password !== confirm) { showError("Passwords do not match."); return; }
+
+    // ── STUB: replace with Cognito SignUp call ──
+    showError("⚙️ Wire up Cognito sign-up here (see README).");
+  };
+</script>
+
+</body>
+</html>
